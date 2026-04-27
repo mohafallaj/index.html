@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electronic Health Record System Prototype</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #eef3f8;
+      color: #1f2937;
+      min-height: 100vh;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #075985);
+      color: white;
+      padding: 18px 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+
+    header h1 {
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .role-badge {
+      background: rgba(255,255,255,0.18);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .layout {
+      display: flex;
+      flex: 1;
+    }
+
+    aside {
+      width: 255px;
+      background: #ffffff;
+      border-right: 1px solid #d8e0e8;
+      padding: 20px 14px;
+      display: none;
+    }
+
+    aside.active {
+      display: block;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #64748b;
+      margin: 10px 10px 14px;
+      text-transform: uppercase;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #334155;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: bold;
+    }
+
+    main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .page {
+      display: none;
+      animation: fade 0.25s ease-in-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-wrapper {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      border-radius: 22px;
+      padding: 35px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+      border: 1px solid #e2e8f0;
+    }
+
+    .login-card h2 {
+      color: #075985;
+      font-size: 27px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .login-card .subtitle {
+      color: #64748b;
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 7px;
+      color: #475569;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #0f766e;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #115e59;
+    }
+
+    .btn-blue {
+      background: #075985;
+      color: white;
+    }
+
+    .btn-blue:hover {
+      background: #0c4a6e;
+    }
+
+    .btn-light {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-light:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: white;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .page-title {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .page-title h2 {
+      font-size: 28px;
+      color: #0f172a;
+      margin-bottom: 7px;
+    }
+
+    .page-title p {
+      color: #64748b;
+      line-height: 1.5;
+      max-width: 800px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .card h3 {
+      color: #075985;
+      margin-bottom: 9px;
+      font-size: 18px;
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-card span {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 28px;
+      color: #0f172a;
+      margin-top: 6px;
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      color: #075985;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      margin-bottom: 22px;
+    }
+
+    .panel h3 {
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      background: white;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: bold;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status.pending { background: #fef3c7; color: #92400e; }
+    .status.completed { background: #dcfce7; color: #166534; }
+    .status.rejected { background: #fee2e2; color: #991b1b; }
+    .status.warning { background: #ffedd5; color: #9a3412; }
+    .status.normal { background: #dbeafe; color: #1e40af; }
+    .status.paid { background: #dcfce7; color: #166534; }
+    .status.unpaid { background: #fee2e2; color: #991b1b; }
+
+    .face-sheet {
+      border: 2px solid #0f766e;
+      border-radius: 14px;
+      padding: 22px;
+      background: #fbffff;
+    }
+
+    .face-sheet h3 {
+      text-align: center;
+      color: #0f766e;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .info-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .info-item {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .info-item span {
+      display: block;
+      color: #64748b;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .info-item strong {
+      color: #0f172a;
+      font-size: 14px;
+    }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+
+    .temperature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .temp-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .temp-card h3 {
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .temp-value {
+      font-size: 42px;
+      font-weight: bold;
+      color: #075985;
+      margin-bottom: 10px;
+    }
+
+    .footer-note {
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      aside.active {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #d8e0e8;
+      }
+
+      main {
+        padding: 20px;
+      }
+
+      .form-grid, .info-list {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Electronic Health Record System</h1>
+        <p>Advanced Software Engineering Prototype</p>
+      </div>
+      <div class="top-actions">
+        <span class="role-badge" id="currentRole">Not logged in</span>
+        <button class="btn btn-light" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside id="sidebar">
+        <div class="sidebar-title">Navigation</div>
+        <button class="nav-btn" data-role="reception" onclick="showPage('receptionDashboard')">Reception Dashboard</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('registerPatient')">Register Patient</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('searchPatient')">Search Patient</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('manageOrders')">Manage Orders</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('patientHistory')">Patient History</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('faceSheet')">Generate Face Sheet</button>
+        <button class="nav-btn" data-role="reception" onclick="showPage('orderTracking')">Track Order Status</button>
+
+        <button class="nav-btn" data-role="pharmacist" onclick="showPage('pharmacistDashboard')">Pharmacist Dashboard</button>
+        <button class="nav-btn" data-role="pharmacist" onclick="showPage('inventory')">Manage Inventory</button>
+        <button class="nav-btn" data-role="pharmacist" onclick="showPage('medicationRequests')">Medication Requests</button>
+        <button class="nav-btn" data-role="pharmacist" onclick="showPage('temperature')">Monitor Temperature</button>
+        <button class="nav-btn" data-role="pharmacist" onclick="showPage('drugRecord')">Drug Records</button>
+
+        <button class="nav-btn" data-role="cashier" onclick="showPage('cashierDashboard')">Cashier Dashboard</button>
+        <button class="nav-btn" data-role="cashier" onclick="showPage('manageBilling')">Manage Billing</button>
+        <button class="nav-btn" data-role="cashier" onclick="showPage('payment')">Process Payment</button>
+        <button class="nav-btn" data-role="cashier" onclick="showPage('statement')">Account Statement</button>
+        <button class="nav-btn" data-role="cashier" onclick="showPage('financialReport')">Financial Report</button>
+      </aside>
+
+      <main>
+        <section class="page active" id="loginPage">
+          <div class="login-wrapper">
+            <div class="login-card">
+              <h2>EHR Login</h2>
+              <p class="subtitle">Select your role to enter the correct dashboard. This prototype demonstrates navigation and main system screens.</p>
+              <div class="form-group">
+                <label>Username</label>
+                <input type="text" placeholder="Enter username" value="Alwaleed HamadMohammad" />
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="password" placeholder="Enter password" value="111" />
+              </div>
+              <div class="form-group">
+                <label>User Role</label>
+                <select id="roleSelect">
+                  <option value="reception">Receptionist</option>
+                  <option value="pharmacist">Pharmacist</option>
+                  <option value="cashier">Cashier</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" style="width:100%;" onclick="login()">Login</button>
+              
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="receptionDashboard">
+          <div class="page-title">
+            <div>
+              <h2>Reception Dashboard</h2>
+              <p>Manage patient registration, searching, orders, history, face sheets, and order tracking.</p>
+            </div>
+          </div>
+          <div class="cards-grid">
+            <div class="card stat-card"><div><span>Registered Patients</span><strong>248</strong></div><div class="icon-box">👤</div></div>
+            <div class="card stat-card"><div><span>Today Orders</span><strong>36</strong></div><div class="icon-box">📋</div></div>
+            <div class="card stat-card"><div><span>Pending Orders</span><strong>12</strong></div><div class="icon-box">⏳</div></div>
+          </div>
+          <div class="cards-grid">
+            <div class="card"><h3>Register Patient</h3><p>Add a new patient and generate a unique MR number.</p><button class="btn btn-blue" onclick="showPage('registerPatient')">Open</button></div>
+            <div class="card"><h3>Search Patient</h3><p>Search patient records using name or MR number.</p><button class="btn btn-blue" onclick="showPage('searchPatient')">Open</button></div>
+            <div class="card"><h3>Manage Orders</h3><p>Add, edit, delete, and send patient orders.</p><button class="btn btn-blue" onclick="showPage('manageOrders')">Open</button></div>
+            <div class="card"><h3>Patient History</h3><p>View complete patient history, medication, and billing details.</p><button class="btn btn-blue" onclick="showPage('patientHistory')">Open</button></div>
+            <div class="card"><h3>Face Sheet</h3><p>Generate a patient summary document.</p><button class="btn btn-blue" onclick="showPage('faceSheet')">Open</button></div>
+            <div class="card"><h3>Track Status</h3><p>Monitor order progress between departments.</p><button class="btn btn-blue" onclick="showPage('orderTracking')">Open</button></div>
+          </div>
+        </section>
+
+        <section class="page" id="registerPatient">
+          <div class="page-title"><div><h2>Register Patient</h2><p>Enter patient information to create a new medical record.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Patient Name</label><input type="text" placeholder="Example: Ahmed Ali" /></div>
+              <div class="form-group"><label>MR Number</label><input type="text" value="MR-2026-1001" /></div>
+              <div class="form-group"><label>Phone Number</label><input type="text" placeholder="05xxxxxxxx" /></div>
+              <div class="form-group"><label>Date of Birth</label><input type="date" /></div>
+              <div class="form-group"><label>Gender</label><select><option>Male</option><option>Female</option></select></div>
+              <div class="form-group"><label>National ID</label><input type="text" placeholder="Enter national ID" /></div>
+              <div class="form-group full"><label>Address</label><textarea placeholder="Enter patient address"></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary">Save Patient</button>
+              <button class="btn btn-light" onclick="showPage('receptionDashboard')">Back</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="searchPatient">
+          <div class="page-title"><div><h2>Search Patient</h2><p>Find patient records by name or MR number.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Search by Name</label><input type="text" placeholder="Patient name" /></div>
+              <div class="form-group"><label>Search by MR Number</label><input type="text" placeholder="MR-2026-1001" /></div>
+            </div>
+            <button class="btn btn-primary">Search</button>
+          </div>
+          <div class="panel">
+            <h3>Search Results</h3>
+            <table>
+              <thead><tr><th>MR Number</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>MR-2026-1001</td><td>Ahmed Ali</td><td>0500000000</td><td><span class="status completed">Active</span></td><td><button class="btn btn-light">View Details</button></td></tr>
+                <tr><td>MR-2026-1002</td><td>Sarah Mohammed</td><td>0555555555</td><td><span class="status pending">Waiting</span></td><td><button class="btn btn-light">View Details</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="manageOrders">
+          <div class="page-title"><div><h2>Manage Patient Orders</h2><p>Create, edit, delete, and send patient orders to pharmacy or billing.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Patient MR Number</label><input type="text" placeholder="MR-2026-1001" /></div>
+              <div class="form-group"><label>Order Type</label><select><option>Medication</option><option>Lab Test</option><option>Radiology</option><option>Medical Service</option></select></div>
+              <div class="form-group"><label>Order Status</label><select><option>Pending</option><option>Completed</option><option>Cancelled</option></select></div>
+              <div class="form-group"><label>Send To</label><select><option>Pharmacy</option><option>Cashier</option><option>Both</option></select></div>
+              <div class="form-group full"><label>Order Description</label><textarea placeholder="Enter order details"></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary">Add Order</button>
+              <button class="btn btn-warning">Edit Order</button>
+              <button class="btn btn-danger">Delete Order</button>
+              <button class="btn btn-blue">Send Order</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Current Orders</h3>
+            <table>
+              <thead><tr><th>Order ID</th><th>MR Number</th><th>Type</th><th>Description</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>ORD-501</td><td>MR-2026-1001</td><td>Medication</td><td>Paracetamol 500mg</td><td><span class="status pending">Pending</span></td></tr>
+                <tr><td>ORD-502</td><td>MR-2026-1002</td><td>Lab Test</td><td>Blood Test</td><td><span class="status completed">Completed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="patientHistory">
+          <div class="page-title"><div><h2>Patient History</h2><p>View previous visits, orders, medications, and billing history.</p></div></div>
+          <div class="panel">
+            <div class="form-group"><label>Patient MR Number</label><input type="text" placeholder="MR-2026-1001" /></div>
+            <button class="btn btn-primary">View History</button>
+          </div>
+          <div class="panel">
+            <h3>History Details</h3>
+            <table>
+              <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Department</th></tr></thead>
+              <tbody>
+                <tr><td>2026-04-20</td><td>Medication</td><td>Antibiotic prescription</td><td>Pharmacy</td></tr>
+                <tr><td>2026-04-21</td><td>Billing</td><td>Paid invoice #INV-778</td><td>Cashier</td></tr>
+                <tr><td>2026-04-22</td><td>Order</td><td>Lab test request</td><td>Reception</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="faceSheet">
+          <div class="page-title"><div><h2>Generate Face Sheet</h2><p>Create a summary document for the selected patient.</p></div></div>
+          <div class="panel">
+            <div class="form-group"><label>Patient MR Number</label><input type="text" value="MR-2026-1001" /></div>
+            <button class="btn btn-primary">Generate Face Sheet</button>
+          </div>
+          <div class="panel face-sheet">
+            <h3>Patient Face Sheet</h3>
+            <div class="info-list">
+              <div class="info-item"><span>Patient Name</span><strong>Ahmed Ali</strong></div>
+              <div class="info-item"><span>MR Number</span><strong>MR-2026-1001</strong></div>
+              <div class="info-item"><span>Date of Birth</span><strong>1998-05-12</strong></div>
+              <div class="info-item"><span>Phone</span><strong>0500000000</strong></div>
+              <div class="info-item"><span>Current Order</span><strong>Medication Request</strong></div>
+              <div class="info-item"><span>Billing Status</span><strong>Waiting Payment</strong></div>
+            </div>
+            <button class="btn btn-blue">Print / Export</button>
+          </div>
+        </section>
+
+        <section class="page" id="orderTracking">
+          <div class="page-title"><div><h2>Order Status Tracking</h2><p>Track the movement of orders between reception, pharmacy, and cashier.</p></div></div>
+          <div class="panel">
+            <table>
+              <thead><tr><th>Order</th><th>Department</th><th>Status</th><th>Last Update</th></tr></thead>
+              <tbody>
+                <tr><td>Medication Request</td><td>Pharmacy</td><td><span class="status pending">Pending</span></td><td>10:30 AM</td></tr>
+                <tr><td>Billing Clearance</td><td>Cashier</td><td><span class="status paid">Paid</span></td><td>10:45 AM</td></tr>
+                <tr><td>Patient Discharge</td><td>Reception</td><td><span class="status completed">Completed</span></td><td>11:00 AM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="pharmacistDashboard">
+          <div class="page-title"><div><h2>Pharmacist Dashboard</h2><p>Manage inventory, medication requests, storage temperature, and patient drug records.</p></div></div>
+          <div class="cards-grid">
+            <div class="card stat-card"><div><span>Inventory Items</span><strong>126</strong></div><div class="icon-box">💊</div></div>
+            <div class="card stat-card"><div><span>Pending Requests</span><strong>9</strong></div><div class="icon-box">📨</div></div>
+            <div class="card stat-card"><div><span>Low Stock Items</span><strong>4</strong></div><div class="icon-box">⚠️</div></div>
+          </div>
+          <div class="cards-grid">
+            <div class="card"><h3>Manage Inventory</h3><p>View, add, update, and request medication stock.</p><button class="btn btn-blue" onclick="showPage('inventory')">Open</button></div>
+            <div class="card"><h3>Medication Requests</h3><p>Accept, reject, and dispense medication requests.</p><button class="btn btn-blue" onclick="showPage('medicationRequests')">Open</button></div>
+            <div class="card"><h3>Monitor Temperature</h3><p>Check room and refrigerator temperatures.</p><button class="btn btn-blue" onclick="showPage('temperature')">Open</button></div>
+            <div class="card"><h3>Drug Records</h3><p>Search patient medication history using MR number.</p><button class="btn btn-blue" onclick="showPage('drugRecord')">Open</button></div>
+          </div>
+        </section>
+
+        <section class="page" id="inventory">
+          <div class="page-title"><div><h2>Manage Inventory</h2><p>Add medications, update stock, and request new inventory.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Medication Name</label><input type="text" placeholder="Medication name" /></div>
+              <div class="form-group"><label>Drug ID</label><input type="text" placeholder="DRG-001" /></div>
+              <div class="form-group"><label>Quantity</label><input type="number" placeholder="100" /></div>
+              <div class="form-group"><label>Expiry Date</label><input type="date" /></div>
+              <div class="form-group"><label>Stock Status</label><select><option>Available</option><option>Low Stock</option><option>Out of Stock</option></select></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary">Add Item</button>
+              <button class="btn btn-warning">Update Stock</button>
+              <button class="btn btn-blue">Request Inventory</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Medication Stock</h3>
+            <table>
+              <thead><tr><th>Drug ID</th><th>Name</th><th>Quantity</th><th>Expiry</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>DRG-001</td><td>Paracetamol</td><td>250</td><td>2027-02-10</td><td><span class="status completed">Available</span></td></tr>
+                <tr><td>DRG-002</td><td>Amoxicillin</td><td>15</td><td>2026-11-01</td><td><span class="status warning">Low Stock</span></td></tr>
+                <tr><td>DRG-003</td><td>Insulin</td><td>0</td><td>2026-09-21</td><td><span class="status rejected">Out of Stock</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="medicationRequests">
+          <div class="page-title"><div><h2>Medication Requests</h2><p>Review medication requests and accept or reject them based on stock availability.</p></div></div>
+          <div class="panel">
+            <table>
+              <thead><tr><th>Request ID</th><th>MR Number</th><th>Medication</th><th>Quantity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>REQ-801</td><td>MR-2026-1001</td><td>Paracetamol</td><td>2</td><td><span class="status pending">Pending</span></td><td><button class="btn btn-success">Accept</button> <button class="btn btn-danger">Reject</button></td></tr>
+                <tr><td>REQ-802</td><td>MR-2026-1002</td><td>Insulin</td><td>1</td><td><span class="status rejected">Rejected</span></td><td><button class="btn btn-light">View</button></td></tr>
+              </tbody>
+            </table>
+            <div class="btn-row">
+              <button class="btn btn-blue">Dispense Medication</button>
+              <button class="btn btn-primary">Update Inventory Automatically</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="temperature">
+          <div class="page-title"><div><h2>Monitor Temperature</h2><p>Monitor room and refrigerator temperature for safe medication storage.</p></div></div>
+          <div class="alert alert-warning">Warning: Refrigerator temperature should remain within the allowed range for sensitive medication.</div>
+          <div class="temperature-grid">
+            <div class="temp-card"><h3>Room Temperature</h3><div class="temp-value">22°C</div><span class="status normal">Normal</span><p class="footer-note">Last updated: 10:40 AM</p></div>
+            <div class="temp-card"><h3>Refrigerator Temperature</h3><div class="temp-value">8°C</div><span class="status warning">Warning</span><p class="footer-note">Last updated: 10:40 AM</p></div>
+          </div>
+        </section>
+
+        <section class="page" id="drugRecord">
+          <div class="page-title"><div><h2>Search Patient Drug Record</h2><p>Search medication history by patient MR number.</p></div></div>
+          <div class="panel">
+            <div class="form-group"><label>MR Number</label><input type="text" placeholder="MR-2026-1001" /></div>
+            <button class="btn btn-primary">Search Drug Record</button>
+          </div>
+          <div class="panel">
+            <h3>Medication History</h3>
+            <table>
+              <thead><tr><th>Date</th><th>Medication</th><th>Dosage</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>2026-04-20</td><td>Paracetamol</td><td>500mg</td><td><span class="status completed">Dispensed</span></td></tr>
+                <tr><td>2026-04-21</td><td>Amoxicillin</td><td>250mg</td><td><span class="status pending">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="cashierDashboard">
+          <div class="page-title"><div><h2>Cashier Dashboard</h2><p>Manage bills, payments, patient statements, and financial reports.</p></div></div>
+          <div class="cards-grid">
+            <div class="card stat-card"><div><span>Today Revenue</span><strong>8,430</strong></div><div class="icon-box">﷼</div></div>
+            <div class="card stat-card"><div><span>Paid Bills</span><strong>29</strong></div><div class="icon-box">✅</div></div>
+            <div class="card stat-card"><div><span>Unpaid Bills</span><strong>7</strong></div><div class="icon-box">🧾</div></div>
+          </div>
+          <div class="cards-grid">
+            <div class="card"><h3>Manage Billing</h3><p>Create charges for patient orders.</p><button class="btn btn-blue" onclick="showPage('manageBilling')">Open</button></div>
+            <div class="card"><h3>Process Payment</h3><p>Confirm payment and generate receipt.</p><button class="btn btn-blue" onclick="showPage('payment')">Open</button></div>
+            <div class="card"><h3>Account Statement</h3><p>View billing history and patient balance.</p><button class="btn btn-blue" onclick="showPage('statement')">Open</button></div>
+            <div class="card"><h3>Financial Report</h3><p>Generate reports for a selected period.</p><button class="btn btn-blue" onclick="showPage('financialReport')">Open</button></div>
+          </div>
+        </section>
+
+        <section class="page" id="manageBilling">
+          <div class="page-title"><div><h2>Manage Order Bill</h2><p>Generate charges for patient orders and send payment clearance.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Patient MR Number</label><input type="text" value="MR-2026-1001" /></div>
+              <div class="form-group"><label>Service Name</label><input type="text" placeholder="Medication / Lab / Service" /></div>
+              <div class="form-group"><label>Price</label><input type="number" placeholder="150" /></div>
+              <div class="form-group"><label>Quantity</label><input type="number" placeholder="1" /></div>
+              <div class="form-group"><label>Total Amount</label><input type="text" value="150 SAR" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary">Generate Bill</button>
+              <button class="btn btn-blue">Send Clearance</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Order Charges</h3>
+            <table>
+              <thead><tr><th>Order ID</th><th>Service</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+              <tbody>
+                <tr><td>ORD-501</td><td>Medication</td><td>50 SAR</td><td>2</td><td>100 SAR</td></tr>
+                <tr><td>ORD-502</td><td>Lab Test</td><td>150 SAR</td><td>1</td><td>150 SAR</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="payment">
+          <div class="page-title"><div><h2>Process Payment</h2><p>Process cash or card payments and update billing status.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>Patient MR Number</label><input type="text" value="MR-2026-1001" /></div>
+              <div class="form-group"><label>Total Bill</label><input type="text" value="250 SAR" /></div>
+              <div class="form-group"><label>Payment Method</label><select><option>Cash</option><option>Card</option></select></div>
+              <div class="form-group"><label>Amount Paid</label><input type="number" placeholder="250" /></div>
+              <div class="form-group"><label>Payment Status</label><select><option>Paid</option><option>Unpaid</option><option>Partially Paid</option></select></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary">Confirm Payment</button>
+              <button class="btn btn-blue">Generate Receipt</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="statement">
+          <div class="page-title"><div><h2>Patient Account Statement</h2><p>Display billing history, paid amount, and remaining balance.</p></div></div>
+          <div class="panel">
+            <div class="info-list">
+              <div class="info-item"><span>Patient Name</span><strong>Ahmed Ali</strong></div>
+              <div class="info-item"><span>MR Number</span><strong>MR-2026-1001</strong></div>
+              <div class="info-item"><span>Total Paid</span><strong>750 SAR</strong></div>
+              <div class="info-item"><span>Remaining Balance</span><strong>0 SAR</strong></div>
+            </div>
+            <table>
+              <thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>INV-778</td><td>2026-04-21</td><td>250 SAR</td><td><span class="status paid">Paid</span></td></tr>
+                <tr><td>INV-779</td><td>2026-04-22</td><td>500 SAR</td><td><span class="status paid">Paid</span></td></tr>
+              </tbody>
+            </table>
+            <div class="btn-row"><button class="btn btn-blue">Print Statement</button></div>
+          </div>
+        </section>
+
+        <section class="page" id="financialReport">
+          <div class="page-title"><div><h2>Generate Financial Report</h2><p>Create financial reports based on selected date range.</p></div></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="form-group"><label>From Date</label><input type="date" /></div>
+              <div class="form-group"><label>To Date</label><input type="date" /></div>
+            </div>
+            <button class="btn btn-primary">Generate Report</button>
+          </div>
+          <div class="cards-grid">
+            <div class="card stat-card"><div><span>Total Revenue</span><strong>24,700</strong></div><div class="icon-box">﷼</div></div>
+            <div class="card stat-card"><div><span>Paid Bills</span><strong>94</strong></div><div class="icon-box">✅</div></div>
+            <div class="card stat-card"><div><span>Unpaid Bills</span><strong>13</strong></div><div class="icon-box">⚠️</div></div>
+          </div>
+          <div class="panel">
+            <h3>Report Details</h3>
+            <table>
+              <thead><tr><th>Date</th><th>Paid Bills</th><th>Unpaid Bills</th><th>Revenue</th></tr></thead>
+              <tbody>
+                <tr><td>2026-04-20</td><td>30</td><td>4</td><td>8,100 SAR</td></tr>
+                <tr><td>2026-04-21</td><td>35</td><td>5</td><td>9,300 SAR</td></tr>
+                <tr><td>2026-04-22</td><td>29</td><td>4</td><td>7,300 SAR</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let currentRoleValue = "";
+
+    function login() {
+      const role = document.getElementById("roleSelect").value;
+      currentRoleValue = role;
+      document.getElementById("sidebar").classList.add("active");
+      document.getElementById("currentRole").textContent = roleLabel(role);
+      updateSidebar(role);
+
+      if (role === "reception") showPage("receptionDashboard");
+      if (role === "pharmacist") showPage("pharmacistDashboard");
+      if (role === "cashier") showPage("cashierDashboard");
+    }
+
+    function logout() {
+      currentRoleValue = "";
+      document.getElementById("sidebar").classList.remove("active");
+      document.getElementById("currentRole").textContent = "Not logged in";
+      showPage("loginPage");
+    }
+
+    function roleLabel(role) {
+      if (role === "reception") return "Receptionist";
+      if (role === "pharmacist") return "Pharmacist";
+      if (role === "cashier") return "Cashier";
+      return "Not logged in";
+    }
+
+    function updateSidebar(role) {
+      const buttons = document.querySelectorAll(".nav-btn");
+      buttons.forEach(btn => {
+        const buttonRole = btn.getAttribute("data-role");
+        btn.style.display = buttonRole === role ? "block" : "none";
+      });
+    }
+
+    function showPage(pageId) {
+      const pages = document.querySelectorAll(".page");
+      pages.forEach(page => page.classList.remove("active"));
+
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) targetPage.classList.add("active");
+
+      const buttons = document.querySelectorAll(".nav-btn");
+      buttons.forEach(btn => btn.classList.remove("active"));
+      buttons.forEach(btn => {
+        if (btn.getAttribute("onclick") && btn.getAttribute("onclick").includes(pageId)) {
+          btn.classList.add("active");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
